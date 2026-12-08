@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ede5d8">
+<title>20 Dollars</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%233b2f25'/%3E%3Ccircle cx='32' cy='32' r='25' fill='none' stroke='%23b08a5f' stroke-width='1.6'/%3E%3Cpath d='M14 34h36a18 14 0 0 1-36 0z' fill='%23ede5d8'/%3E%3Ccircle cx='25' cy='30' r='3' fill='%23b08a5f'/%3E%3Ccircle cx='33' cy='28' r='3' fill='%23d9c8aa'/%3E%3Ccircle cx='40' cy='30.5' r='3' fill='%23b08a5f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, a quiet parlour game in the same series as Wave
+   IDEA a restaurant auction ledger: one lot at a time in the middle, two bowls filling up either side
+   PICTURE the two dishes themselves, drawn top-down, gaining each topping the moment it is won
+   COLOUR oat #ede5d8 ground, card #f7f2e9, espresso ink #3b2f25, camel #b08a5f, sand #d9c8aa
+   TYPE Cormorant Garamond + Noto Serif TC for display, Inter for text and buttons
+   LAYOUT one centred phone column: header, the two bowls, the lot, the bidding controls */
+:root{color-scheme:light;--bg:#ede5d8;--card:#f7f2e9;--ink:#3b2f25;--camel:#b08a5f;--sand:#d9c8aa;--line:#d5c7b1;--muted:#6f5f4e;--soft:#e6dccb}
+*{box-sizing:border-box;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{margin:0;font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+.serif{font-family:"Cormorant Garamond","Noto Serif TC",Georgia,serif}
+.zh .serif,.zh h1,.zh h2{font-family:"Cormorant Garamond","Noto Serif TC",serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:14px 0 10px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:10px;background:none;border:0;padding:0;color:var(--ink);cursor:pointer}
+.brand b{font:600 28px/1 "Cormorant Garamond",Georgia,serif;letter-spacing:-.01em}
+.brand i{font:500 14px/1 "Noto Serif TC",serif;font-style:normal;color:var(--muted)}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
+.lang button{border:0;background:none;font:500 13px Inter,sans-serif;color:var(--muted);padding:6px 12px;border-radius:999px;cursor:pointer;min-height:32px}
+.lang button.on{background:var(--ink);color:var(--card)}
+h1{font:600 clamp(34px,9vw,48px)/1.05 "Cormorant Garamond","Noto Serif TC",serif;letter-spacing:-.02em;margin:22px 0 8px}
+.zh h1{font-family:"Noto Serif TC",serif;font-weight:600;letter-spacing:0}
+.lead{color:var(--muted);margin:0 0 18px;font-size:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--card);font:600 16px Inter,sans-serif;cursor:pointer;text-decoration:none;transition:transform .08s,opacity .15s}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--camel)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn:focus-visible,.chip:focus-visible,.lang button:focus-visible,input:focus-visible{outline:2px solid var(--camel);outline-offset:2px}
+/* home */
+.pick{padding:16px;display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center}
+.pick svg{width:100%;height:auto;display:block}
+.pick small,.lbl{font-size:13px;color:var(--muted)}
+.pick h2{font:600 30px/1.1 "Cormorant Garamond","Noto Serif TC",serif;margin:2px 0 12px}
+.zh .pick h2{font-family:"Noto Serif TC",serif;font-size:26px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 22px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:8px 13px;font:500 14px Inter,"Noto Serif TC",sans-serif;cursor:pointer;min-height:38px}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.names label{display:grid;gap:6px}
+input{font:16px Inter,"Noto Serif TC",sans-serif;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);width:100%}
+.rules{margin:0 0 20px;padding:16px 18px 16px 36px;font-size:15px;color:var(--ink)}
+.rules li{margin:4px 0}
+.rules li::marker{color:var(--camel);font-weight:600}
+.start{width:100%}
+/* play */
+.topic{display:flex;justify-content:space-between;align-items:baseline;margin:14px 0 10px;gap:10px}
+.topic b{font:600 24px/1.1 "Cormorant Garamond","Noto Serif TC",serif}
+.zh .topic b{font-family:"Noto Serif TC",serif;font-size:21px}
+.topic span{font-size:14px;color:var(--muted);white-space:nowrap}
+.dishes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pl{padding:10px 10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);transition:border-color .2s,box-shadow .2s;position:relative}
+.pl.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.ph b{font:600 15px Inter,"Noto Serif TC",sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.money{font:600 22px/1 "Cormorant Garamond",Georgia,serif;white-space:nowrap}
+.dish svg{width:100%;height:auto;display:block;margin:4px 0}
+.cnt{display:flex;gap:4px;justify-content:center}
+.cnt i{width:16px;height:5px;border-radius:3px;background:var(--soft)}
+.cnt i.f{background:var(--camel)}
+.tag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--card);font:600 11px Inter,"Noto Serif TC",sans-serif;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.lot{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;margin:14px 0 12px}
+.lot svg{width:64px;height:64px;display:block}
+.lotName{font:600 22px/1.15 "Cormorant Garamond","Noto Serif TC",serif}
+.zh .lotName{font-family:"Noto Serif TC",serif;font-size:20px}
+.lotSub{font-size:13px;color:var(--muted)}
+.bid{text-align:right}
+.bid small{display:block;font-size:12px;color:var(--muted)}
+.bid strong{display:block;font:600 40px/1 "Cormorant Garamond",Georgia,serif}
+.bid span{font-size:13px;color:var(--muted);white-space:nowrap}
+.prompt{text-align:center;font-size:15px;margin:0 0 10px;min-height:22px}
+.prompt b{font-weight:600}
+.raises{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
+.raises .btn{font-size:18px;font-family:"Cormorant Garamond",Georgia,serif;font-weight:600}
+.give{width:100%;flex-direction:column;gap:0;min-height:58px;line-height:1.25}
+.give small{font:400 12px Inter,"Noto Serif TC",sans-serif;opacity:.8}
+.sold{text-align:center;padding:16px 8px}
+.sold strong{display:block;font:600 24px/1.2 "Cormorant Garamond","Noto Serif TC",serif}
+.zh .sold strong{font-family:"Noto Serif TC",serif;font-size:21px}
+.sold p{margin:6px 0 12px;color:var(--muted);font-size:15px}
+.minor{display:flex;justify-content:center;gap:18px;margin-top:14px}
+.link{background:none;border:0;color:var(--muted);font:500 14px Inter,"Noto Serif TC",sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px}
+.link:disabled{opacity:.35}
+.pop{animation:pop .45s cubic-bezier(.3,1.5,.5,1) both;transform-box:fill-box;transform-origin:center}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pop{animation:none}}
+/* result */
+.verdict{text-align:center;margin:18px 0 4px}
+.verdict h1{margin:4px 0}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.rc{padding:12px}
+.rc.win{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.rc .dish svg{margin:0 0 6px}
+.score{display:flex;align-items:baseline;gap:4px;justify-content:center}
+.score strong{font:600 52px/1 "Cormorant Garamond",Georgia,serif}
+.score span{color:var(--muted);font-size:14px}
+.rname{text-align:center;font-weight:600;font-size:15px;margin:2px 0}
+.bars{margin:10px 0 8px;display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px;align-items:center;font-size:12px}
+.bar u{display:block;height:5px;background:var(--soft);border-radius:3px;overflow:hidden;text-decoration:none}
+.bar u i{display:block;height:100%;background:var(--camel)}
+.bar em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
+.quote{font:500 16px/1.4 "Cormorant Garamond","Noto Serif TC",serif;font-style:italic;margin:8px 0;padding-top:8px;border-top:1px solid var(--line)}
+.zh .quote{font-style:normal;font-size:14px;font-family:"Noto Serif TC",serif}
+.badges{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.badge{font-size:12px;border:1px solid var(--camel);color:var(--ink);border-radius:999px;padding:2px 8px}
+.items{list-style:none;margin:8px 0 0;padding:0;font-size:13px}
+.items li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;padding:5px 0;border-top:1px dashed var(--line)}
+.items li span{color:var(--muted);font-size:12px;display:block}
+.items li b{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.acts{display:grid;gap:10px;margin-top:18px}
+.acts2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{font-size:13px;color:var(--muted);text-align:center;margin-top:12px}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(59,47,37,.55);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+.sheet{background:var(--card);border-radius:16px;padding:16px;max-width:420px;width:100%;max-height:92svh;overflow:auto;text-align:center}
+.sheet img{width:100%;max-width:300px;border-radius:8px;border:1px solid var(--line);display:block;margin:0 auto 12px;-webkit-touch-callout:default}
+.sheet p{font-size:14px;color:var(--muted);margin:0 0 12px}
+.sheet .acts2{margin-top:0}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;padding:4px;background:var(--card);margin:0 0 14px}
+.seg button{border:0;background:none;font:600 15px Inter,"Noto Serif TC",sans-serif;color:var(--muted);padding:10px;border-radius:9px;cursor:pointer;min-height:44px}
+.seg button.on{background:var(--ink);color:var(--card)}
+.seg button:disabled{cursor:default}
+.one{display:grid;gap:6px;margin-bottom:12px}
+.or{text-align:center;color:var(--muted);font-size:14px;margin:16px 0 10px}
+.joinrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-bottom:22px}
+.joinrow input{text-transform:uppercase;letter-spacing:.3em;font-weight:600;text-align:center}
+.online{padding:18px;text-align:center;margin-bottom:12px}
+.online p{margin:8px 0 12px}
+.code{font:600 56px/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.12em;margin:4px 0}
+.url{font-size:13px;color:var(--muted);overflow-wrap:anywhere;background:var(--bg);border-radius:8px;padding:8px 10px;margin-bottom:12px}
+.ok{font-weight:600}
+.err{background:var(--card);border:1px solid var(--camel);border-radius:10px;padding:10px 12px;font-size:14px}
+.center{text-align:center;margin:6px 0 16px}
+.me{font-weight:400;color:var(--muted);font-size:12px}
+.start+.rules,.center+.rules{margin-top:18px}
+@media (max-width:380px){.pick{grid-template-columns:110px minmax(0,1fr)}.lot{grid-template-columns:52px minmax(0,1fr) auto}.lot svg{width:52px;height:52px}.bid strong{font-size:34px}}
+</style>
+</head>
+<body>
+
+<div class="wrap" id="app"><header><span class="brand"><b>20 Dollars</b></span></header><p class="lead">Loading…</p></div>
+
+<script>
+{
+/* ---------- data ---------- */
+const L={
+cheddar:['切達起司絲','Shredded cheddar','sprinkle','#f0b03a','','creamy savory'],
+parm:['帕瑪森','Parmesan','sprinkle','#efe2bb','','savory'],
+bacon:['培根','Bacon','strip','#b5473a','#f1c9b0','crunchy savory'],
+ham:['火腿丁','Diced ham','cube','#e9a3a0','#d98582','savory'],
+pepperoni:['臘腸片','Pepperoni','slice','#b83a2c','#9a2d22','savory spicy'],
+sausage:['香腸片','Sausage','slice','#a0553a','#c97a5a','savory'],
+mushroom:['蘑菇','Mushrooms','mushroom','#c9a87c','#efe2cc','savory chewy'],
+truffle:['黑松露','Black truffle','sprinkle','#2e221b','','savory premium'],
+lobster:['龍蝦','Lobster','crescent','#e2603f','#f6c3a8','juicy savory premium'],
+shrimp:['鮮蝦','Shrimp','crescent','#f08a5d','#fbd2bd','juicy savory'],
+wagyu:['和牛片','Wagyu slices','strip','#b85c5c','#f2d3cc','juicy savory premium'],
+chashu:['叉燒','Chashu pork','slice','#a45f3b','#e8c39e','savory'],
+egg:['溏心蛋','Soft-boiled egg','egg','#fbf6ea','#f2a93b','creamy savory'],
+friedEgg:['荷包蛋','Fried egg','egg','#fdfaf3','#f4b43c','creamy savory'],
+scallion:['蔥花','Scallions','sprinkle','#79a85e','','fresh'],
+nori:['海苔','Nori','nori','#2c352b','','savory'],
+corn:['玉米粒','Corn','ball','#f4c542','','sweet juicy'],
+naruto:['魚板','Fish cake','swirl','#fbf8f0','#e07a8f','chewy'],
+chiliOil:['辣油','Chili oil','drizzle','#c2361f','','spicy'],
+kimchi:['泡菜','Kimchi','strip','#d2543a','#f0a07a','spicy sour crunchy'],
+jalapeno:['墨西哥辣椒','Jalapeños','ring','#5d8f45','','spicy crunchy'],
+onion:['洋蔥圈','Onion rings','ring','#e6cf9c','','crunchy'],
+pineapple:['鳳梨','Pineapple','cube','#f5c84c','#e0a92e','sweet juicy'],
+olive:['黑橄欖','Black olives','ring','#2f2a28','','savory'],
+basil:['羅勒','Basil','leaf','#3f7a3a','','fresh'],
+tomato:['番茄','Tomato','slice','#d9412f','#f07a5e','fresh juicy'],
+avocado:['酪梨','Avocado','cube','#b5cc72','#7d9a45','creamy'],
+lettuce:['生菜','Lettuce','leaf','#9cc464','','fresh crunchy'],
+pickle:['酸黃瓜','Pickles','slice','#8aa450','#b9c97f','sour crunchy'],
+cucumber:['小黃瓜','Cucumber','slice','#6f9a55','#cfe0b4','fresh crunchy'],
+crumbs:['麵包丁','Croutons','cube','#d9a85c','#b9833c','crunchy'],
+chips:['辣味玉米脆片','Spicy corn chips','sprinkle','#e2662f','','crunchy spicy'],
+chicken:['炸雞塊','Fried chicken','blob','#c98a3e','#a86d2a','crunchy savory'],
+beef:['牛絞肉','Ground beef','sprinkle','#7a4a32','','savory'],
+salsa:['莎莎醬','Salsa','blob','#d24b33','#f08a5d','fresh spicy'],
+sourCream:['酸奶油','Sour cream','blob','#fbf6ec','#e9dcc6','creamy sour'],
+guac:['酪梨醬','Guacamole','blob','#a3bb5e','#87a047','creamy'],
+mayo:['美乃滋','Mayo','drizzle','#f6efd6','','creamy'],
+ketchup:['番茄醬','Ketchup','drizzle','#c4301f','','sweet'],
+mustard:['黃芥末','Mustard','drizzle','#e3b52a','','sour'],
+honey:['蜂蜜','Honey','drizzle','#e0a43a','','sweet'],
+cheeseSauce:['起司醬','Cheese sauce','drizzle','#f2b33d','','creamy savory'],
+butter:['奶油塊','Butter','cube','#f8e38a','#e8cc5f','creamy'],
+garlic:['酥炸蒜片','Garlic chips','slice','#efdcb2','#dcc08a','crunchy savory'],
+tofuPuff:['油豆腐','Tofu puffs','cube','#d8a75a','#b9843a','chewy'],
+spam:['午餐肉','Luncheon meat','strip','#e6908a','#f5c1bb','savory'],
+cheeseSlice:['起司片','Cheese slice','sheet','#f6c445','','creamy savory'],
+pearls:['珍珠','Tapioca pearls','ball','#3b2416','','chewy sweet'],
+taro:['芋圓','Taro balls','cube','#b9a0c9','#9c83b0','chewy sweet'],
+redBean:['紅豆','Red beans','ball','#7a2e2a','','sweet'],
+peanut:['花生','Peanuts','ball','#c99a5e','','crunchy'],
+mungBean:['綠豆','Mung beans','ball','#a4ad5c','','sweet'],
+grassJelly:['仙草','Grass jelly','cube','#2a211c','#463830','chewy'],
+pudding:['布丁','Custard pudding','cube','#f2c45a','#b8742a','creamy sweet'],
+mango:['芒果','Mango','cube','#f5a623','#e48c12','fresh sweet juicy'],
+strawberry:['草莓','Strawberries','slice','#d9343f','#f7a1a6','fresh sweet juicy'],
+banana:['香蕉','Banana','slice','#f5e3a1','#e8cf7a','sweet creamy'],
+blueberry:['藍莓','Blueberries','ball','#3d4f8a','','fresh sweet juicy'],
+condensed:['煉乳','Condensed milk','drizzle','#f6eedb','','sweet creamy'],
+chocolate:['巧克力醬','Chocolate sauce','drizzle','#4a2a1a','','sweet'],
+caramel:['焦糖醬','Caramel','drizzle','#c27a2c','','sweet'],
+whipped:['鮮奶油','Whipped cream','blob','#fffaf0','#efe5d2','creamy sweet'],
+sprinkles:['彩色糖珠','Sprinkles','sprinkle','multi','','sweet crunchy'],
+cookie:['巧克力餅乾碎','Cookie crumbs','sprinkle','#2f241e','','crunchy sweet'],
+mochi:['麻糬','Mochi','cube','#f5efe4','#e2d6c2','chewy sweet'],
+ginger:['黑糖薑汁','Ginger brown-sugar syrup','drizzle','#a8662a','','sweet spicy'],
+lemon:['檸檬片','Lemon','slice','#f2d24b','#f8e99a','sour fresh'],
+granola:['燕麥脆片','Granola','sprinkle','#c79a5a','','crunchy'],
+almonds:['杏仁片','Sliced almonds','sprinkle','#e1c29a','','crunchy'],
+marshmallow:['棉花糖','Marshmallows','cube','#fdf9f3','#eadfcf','chewy sweet'],
+gold:['金箔','Gold leaf','sprinkle','#d4af37','','premium'],
+vanilla:['香草冰淇淋','Vanilla ice cream','blob','#fbf1d6','#eadbb4','creamy sweet'],
+matcha:['抹茶粉','Matcha powder','sprinkle','#86a05a','','premium'],
+maple:['楓糖漿','Maple syrup','drizzle','#b8742a','','sweet'],
+durian:['榴槤','Durian','blob','#e8d47a','#cdb755','creamy weird'],
+anchovy:['鯷魚','Anchovies','strip','#8c8b7c','#b7b6a6','savory weird'],
+gummy:['小熊軟糖','Gummy bears','ball','multi','','chewy sweet weird'],
+wasabi:['山葵','Wasabi','blob','#9db25e','#7f9640','spicy weird'],
+hotSauce:['辣椒醬','Hot sauce','drizzle','#b8261c','','spicy'],
+popcorn:['爆米花','Popcorn','blob','#f7ecc4','#e7d39a','crunchy'],
+cereal:['早餐脆片','Cereal','ring','#e8b04a','','crunchy sweet'],
+potatoChips:['洋芋片','Potato chips','slice','#f0cf6a','#e2b84a','crunchy savory'],
+cilantro:['香菜','Cilantro','leaf','#5a8f3c','','fresh'],
+coffeeJelly:['咖啡凍','Coffee jelly','cube','#4a2c1d','#6a4430','chewy'],
+chiliFlakes:['辣椒片','Chili flakes','sprinkle','#b5321f','','spicy'],
+sesame:['芝麻','Sesame seeds','sprinkle','#f1e4c6','','crunchy'],
+bamboo:['筍乾','Bamboo shoots','strip','#c9a35e','#e3c789','crunchy'],
+sprouts:['豆芽菜','Bean sprouts','strip','#f2ead0','#e0d3ad','fresh crunchy'],
+mentaiko:['明太子','Mentaiko','blob','#e9774f','#f3a585','savory creamy'],
+caviar:['魚子醬','Caviar','ball','#1f1f22','','savory premium']
+};
+/* id, zh, en, vessel, surface colour, surface pattern, pool (topping:fit, fit from -2 to 3) */
+const B=[
+['douhua','豆花','Douhua','bowl','#f4ead6','smooth','pearls:3 peanut:3 taro:3 ginger:3 redBean:2 mungBean:2 grassJelly:2 mochi:2 pudding:2 condensed:1 mango:1 sesame:1 coffeeJelly:1 chiliOil:0 durian:-1 cheddar:-2 kimchi:-2'],
+['shavedice','剉冰','Shaved ice','bowl','#f8f6f1','snow','mango:3 condensed:3 strawberry:3 redBean:2 pearls:2 taro:2 pudding:2 mochi:2 vanilla:2 grassJelly:1 peanut:1 chocolate:1 corn:1 gummy:0 chiliFlakes:-2 bacon:-2'],
+['mac','起司通心粉','Mac and cheese','bowl','#f2c14e','mac','bacon:3 crumbs:3 truffle:3 lobster:3 cheddar:2 jalapeno:2 chicken:2 chips:2 ham:1 tomato:1 scallion:1 honey:0 egg:0 pineapple:-1 gummy:-2 chocolate:-2 durian:-2'],
+['pizza','披薩','Pizza','pizza','#f2d07a','cheese','pepperoni:3 basil:3 truffle:3 mushroom:2 olive:2 ham:2 jalapeno:2 sausage:2 tomato:2 parm:2 onion:1 honey:1 egg:1 pineapple:0 anchovy:-1 marshmallow:-2 durian:-2'],
+['ramen','拉麵','Ramen','bowl','#e2b27a','noodle','chashu:3 egg:3 wagyu:3 nori:2 scallion:2 naruto:2 bamboo:2 chiliOil:2 sprouts:2 garlic:2 corn:1 butter:1 kimchi:1 pineapple:-1 cheddar:-1 chocolate:-2 marshmallow:-2'],
+['instant','泡麵','Instant noodles','bowl','#e7a85a','noodle','egg:3 kimchi:3 spam:2 cheeseSlice:2 scallion:2 sausage:2 chiliOil:2 tofuPuff:2 mentaiko:2 corn:1 sprouts:1 sesame:1 caviar:1 honey:-1 vanilla:-2 gummy:-2'],
+['congee','鹹粥','Congee','bowl','#efe7d6','grains','egg:3 scallion:2 shrimp:2 chashu:2 peanut:2 chiliOil:2 mentaiko:2 garlic:2 mushroom:2 sesame:1 tofuPuff:1 caviar:1 cheddar:-1 caramel:-2 sprinkles:-2'],
+['sundae','冰淇淋聖代','Ice cream sundae','bowl','#f5e6c8','scoops','chocolate:3 caramel:3 cookie:3 whipped:2 strawberry:2 banana:2 almonds:2 sprinkles:2 marshmallow:2 gold:2 honey:1 potatoChips:1 popcorn:1 bacon:0 chiliFlakes:-1 cheddar:-2 anchovy:-2'],
+['waffle','鬆餅','Waffles','waffle','#d9a05b','','maple:3 butter:3 strawberry:3 whipped:2 blueberry:2 banana:2 chocolate:2 chicken:2 bacon:2 vanilla:2 honey:2 sprinkles:1 friedEgg:1 kimchi:-2 wasabi:-2'],
+['toast','厚片吐司','Thick toast','toast','#f3dfb5','','butter:3 condensed:3 honey:2 peanut:2 strawberry:2 banana:2 chocolate:2 vanilla:2 friedEgg:2 ham:2 cheeseSlice:2 sprinkles:1 sesame:1 kimchi:-1 wasabi:-2'],
+['burger','漢堡','Burger','burger','#6e4130','','cheeseSlice:3 bacon:3 wagyu:3 lettuce:2 tomato:2 onion:2 pickle:2 avocado:2 friedEgg:2 mushroom:2 jalapeno:1 ketchup:1 mustard:1 pineapple:0 marshmallow:-2 pearls:-2'],
+['taco','塔可','Tacos','taco','#ecd29a','','beef:3 salsa:3 guac:3 sourCream:2 lettuce:2 cheddar:2 jalapeno:2 shrimp:2 hotSauce:2 cilantro:1 onion:1 pineapple:1 lemon:1 chocolate:-2 pudding:-2'],
+['hotdog','熱狗','Hot dog','hotdog','#b2553a','','mustard:3 ketchup:2 onion:2 pickle:2 cheeseSauce:2 jalapeno:2 bacon:2 kimchi:2 potatoChips:1 chiliFlakes:1 avocado:1 pineapple:0 whipped:-2 sprinkles:-2'],
+['fries','薯條','Fries','fries','#f2c65a','','cheeseSauce:3 truffle:3 bacon:2 sourCream:2 parm:2 garlic:2 beef:2 ketchup:2 mayo:2 scallion:1 vanilla:1 chocolate:-1 condensed:-1 gummy:-2'],
+['salad','沙拉','Salad','bowl','#a9c776','leaves','avocado:3 tomato:2 cucumber:2 parm:2 chicken:2 shrimp:2 egg:2 almonds:2 olive:2 crumbs:2 bacon:2 lemon:2 strawberry:1 caramel:-1 gummy:-2 marshmallow:-2'],
+['yogurt','優格碗','Yogurt bowl','bowl','#f8f4ec','swirl','granola:3 blueberry:3 honey:3 strawberry:2 banana:2 almonds:2 mango:2 cereal:2 chocolate:1 matcha:1 gold:1 bacon:-2 hotSauce:-2 wasabi:-2']
+].map(([id,zh,en,v,surf,pat,pool])=>({id,zh,en,v,surf,pat,pool:pool.split(' ').map(s=>{const [k,f]=s.split(':');return {k,f:+f}})}));
+const MULTI=['#e46f8a','#f2c14e','#7fb3d5','#9bc46a','#b9a0c9','#f08a5d'];
+const T={
+zh:{sub:'二十塊',tag:'兩個人、一道菜、每人 $20。輪流喊價搶配料，最後交給 AI 評審打分。',today:'今日題目',skip:'換一道',p:'玩家',p1:'玩家一',p2:'玩家二',start:'開始競標',
+rules:['抽一道菜，兩人各有 $20。','配料一次出現一個，先手自動出價 $1。','輪到你時，可以加價，或把配料「給對方」；對方用自己出的價買下。','出價不能超過自己剩的錢；一人最多 5 個，拿滿後剩下的以 $1 歸對方（沒錢就免費）。','10 個配料拍完，AI 評審幫兩碗打分。'],
+lot:(i)=>`第 ${i} / 10 個配料`,now:'目前出價',holds:n=>`${n} 出價`,turn:(a,b)=>`輪到 <b>${a}</b>：要加價，還是給 <b>${b}</b>？`,
+give:n=>`不要了，給 ${n}`,giveSub:(n,p)=>`${n} 以 $${p} 買下`,won:(n,p,t)=>`${n} 以 $${p} 拿下${t}`,wonFree:(n,t)=>`${t} 免費送進 ${n} 的碗`,
+full:(a,b)=>`${a} 已經有 5 個配料，這個自動歸 ${b}。`,broke:(a,b)=>`${a} 沒錢了，這個自動歸 ${b}。`,bothBroke:'兩邊都沒錢了，這個免費加進去。',ok:'收下',next:'下一個',
+undo:'復原上一步',quit:'回首頁',judge:'AI 評審評分中…',wins:n=>`${n} 勝出`,tie:'平手',verdictSub:b=>`AI 評審 · ${b}`,
+cats:['搭配','層次','划算','亮點'],save:'存成圖片',again:'再來一局',home:'回首頁',paid:p=>`$${p}`,
+fit:{3:'絕配',2:'很搭',1:'還行',0:'見仁見智','-1':'不太搭','-2':'災難'},
+bValue:'最划算',bWild:'最敢亂加',bAll:'剛好花光',left:l=>`剩 $${l}`,
+saveTitle:'結果卡',saveHint:'手機上長按圖片即可儲存，或按下方按鈕下載。',dl:'下載 PNG',close:'關閉',making:'產生圖片中…',cardTag:'每人 $20 配料挑戰',footer:'AI 評審 · 20 Dollars',
+mLocal:'同一支手機',mOnline:'線上連線',yourName:'你的名字',create:'建立房間',or:'或輸入朋友的房號加入',code:'房號',join:'加入',invite:'把這個連結傳給朋友，對方打開按「加入」就會連上。',copy:'複製連結',copied:'已複製',share:'分享',waiting:'等朋友加入…',connecting:'連線中…',connected:n=>`${n} 已連線`,hostWait:'已連上！等房主選菜開始…',waitTurn:n=>`等 ${n} 出手…`,notFound:'找不到這個房間，確認房號再試一次。',lost:'連線中斷了。',netFail:'連不上配對伺服器，換個網路再試試。',leave:'離開房間',you:'你',yourTurn:'輪到你',againWait:'等房主開下一局…',roomFull:'這個房間已經有兩個人了。',
+c:{worst:(w,b)=>`${w}加在${b}上……評審沉默了三秒。`,clean:'每一樣都放對位置，這碗可以直接上菜單。',hero:x=>`${x}是這碗的靈魂。`,plain:'穩穩的，沒有驚喜也沒有事故。',
+all:'$20 花到一毛不剩，氣勢滿分。',cheap:s=>`只花 $${s}，省錢也省得很有品味。`,mid:(s,l)=>`花了 $${s}，留下 $${l}。`},sep:'、'},
+en:{sub:'',tag:'Two players, one dish, $20 each. Bid on toppings one at a time, then let the AI judge decide.',today:'Today’s dish',skip:'Skip',p:'Player',p1:'Player 1',p2:'Player 2',start:'Start bidding',
+rules:['Draw a dish. Each player gets $20.','Toppings come up one at a time; whoever opens bids $1 automatically.','On your turn, raise, or give it away: the other player buys it at their own bid.','You can’t bid more than you have. Max 5 toppings each; once someone has 5, the rest go to the other player for $1 (free if they’re broke).','After 10 toppings, the AI judge scores both dishes.'],
+lot:i=>`Topping ${i} of 10`,now:'Current bid',holds:n=>`by ${n}`,turn:(a,b)=>`<b>${a}</b>, raise, or give it to <b>${b}</b>?`,
+give:n=>`Pass, give it to ${n}`,giveSub:(n,p)=>`${n} pays $${p}`,won:(n,p,t)=>`${n} gets ${t} for $${p}`,wonFree:(n,t)=>`${t} goes to ${n} for free`,
+full:(a,b)=>`${a} already has 5 toppings, so this one goes to ${b}.`,broke:(a,b)=>`${a} is out of money, so this one goes to ${b}.`,bothBroke:'Both players are broke, so this one goes in free.',ok:'Accept',next:'Next',
+undo:'Undo',quit:'Home',judge:'The AI judge is tasting…',wins:n=>`${n} wins`,tie:'It’s a tie',verdictSub:b=>`AI judge · ${b}`,
+cats:['Harmony','Texture','Value','Highlight'],save:'Save as image',again:'Play again',home:'Home',paid:p=>`$${p}`,
+fit:{3:'Perfect',2:'Great',1:'Fine',0:'Divisive','-1':'Odd','-2':'Disaster'},
+bValue:'Best value',bWild:'Boldest pick',bAll:'Spent it all',left:l=>`$${l} left`,
+saveTitle:'Result card',saveHint:'On a phone, press and hold the image to save it, or use the button below.',dl:'Download PNG',close:'Close',making:'Making the image…',cardTag:'The $20 topping challenge',footer:'AI judge · 20 Dollars',
+mLocal:'One phone',mOnline:'Online',yourName:'Your name',create:'Create a room',or:'Or join a friend\u2019s room',code:'Code',join:'Join',invite:'Send this link to a friend. They open it, tap Join, and you\u2019re connected.',copy:'Copy link',copied:'Copied',share:'Share',waiting:'Waiting for your friend…',connecting:'Connecting…',connected:n=>`${n} is connected`,hostWait:'Connected! Waiting for the host to pick a dish…',waitTurn:n=>`Waiting for ${n}…`,notFound:'Room not found. Check the code and try again.',lost:'Connection lost.',netFail:'Couldn\u2019t reach the matchmaking server. Try another network.',leave:'Leave room',you:'you',yourTurn:'Your turn',againWait:'Waiting for the host to start the next round…',roomFull:'This room already has two players.',
+c:{worst:(w,b)=>`${w} on ${b.toLowerCase()}… the judge went quiet for three seconds.`,clean:'Every topping is in the right place. This could go straight on a menu.',hero:x=>`${x} is the soul of this dish.`,plain:'Steady. No surprises, no accidents.',
+all:'Spent every last dollar. Full commitment.',cheap:s=>`Only $${s} spent, and it shows taste.`,mid:(s,l)=>`$${s} spent, $${l} kept.`},sep:', '}
+};
+
+/* ---------- state ---------- */
+let S={lang:'en',screen:'home',base:'douhua',names:['',''],money:[20,20],items:[[],[]],lots:[],idx:0,bid:0,holder:0,turn:1,phase:'bid',auto:null,last:null,hist:[],mode:'local',online:null,me:null,net:{st:'idle',code:'',msg:''},hasUndo:false,myName:'',joinCode:'',copied:false};
+const ONLINE_OK=!(window.claude&&typeof window.claude.use==='function');
+let timer=null;
+try{const l=localStorage.getItem('twenty-lang');if(l==='en'||l==='zh')S.lang=l}catch(e){}
+const t=()=>T[S.lang];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nm=p=>(S.names[p]||'').trim()||(p?t().p2:t().p1);
+const base=()=>B.find(b=>b.id===S.base)||B[0];
+const tn=k=>S.lang==='zh'?L[k][0]:L[k][1];
+const bn=b=>S.lang==='zh'?b.zh:b.en;
+const fitOf=k=>(base().pool.find(x=>x.k===k)||{f:0}).f;
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return (h>>>0)%2147483646+1};
+const R=seed=>{let s=seed;return ()=>(s=s*16807%2147483647)/2147483647};
+const shuffle=(a,r=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const f1=n=>Math.round(n*10)/10;
+
+/* ---------- drawing ---------- */
+const REG={bowl:{t:'c',r:60},pizza:{t:'c',r:60},waffle:{t:'r',w:112,h:112},toast:{t:'r',w:96,h:96},burger:{t:'c',r:56},taco:{t:'c',r:60},hotdog:{t:'o',rx:62,ry:17},fries:{t:'r',w:112,h:78}};
+function pt(g,r){if(g.t==='r')return [100+(r()-.5)*g.w,100+(r()-.5)*g.h];const a=r()*6.283,d=Math.sqrt(r());if(g.t==='o')return [100+Math.cos(a)*d*g.rx,100+Math.sin(a)*d*g.ry];return [100+Math.cos(a)*d*g.r,100+Math.sin(a)*d*g.r]}
+function topping(k,g,r,big){
+  const [,,sh,c1,c2]=L[k];const col=()=>c1==='multi'?MULTI[Math.floor(r()*MULTI.length)]:c1;let o='';const P=()=>pt(g,r).map(f1);const rot=()=>Math.round(r()*360);const sd='rgba(59,47,37,.18)';
+  const n=m=>Math.max(1,Math.round(m*(big?.6:1)));
+  if(sh==='ball'){for(let i=0;i<n(12);i++){const [x,y]=P();o+=`<circle cx="${x}" cy="${y}" r="3.6" fill="${col()}" stroke="${sd}" stroke-width=".6"/><circle cx="${f1(x-1.2)}" cy="${f1(y-1.2)}" r="1.1" fill="#fff" opacity=".45"/>`}}
+  else if(sh==='cube'){for(let i=0;i<n(7);i++){const [x,y]=P();o+=`<rect x="${f1(x-5)}" y="${f1(y-5)}" width="10" height="10" rx="2.6" fill="${col()}" stroke="${c2||sd}" stroke-width="1" transform="rotate(${rot()} ${x} ${y})"/>`}}
+  else if(sh==='slice'){for(let i=0;i<n(6);i++){const [x,y]=P();o+=`<circle cx="${x}" cy="${y}" r="8.5" fill="${col()}" stroke="${sd}" stroke-width=".8"/><circle cx="${x}" cy="${y}" r="5.4" fill="${c2||col()}" opacity=".85"/>`}}
+  else if(sh==='strip'){for(let i=0;i<n(5);i++){const [x,y]=P();o+=`<g transform="rotate(${rot()} ${x} ${y})"><rect x="${f1(x-12)}" y="${f1(y-3.5)}" width="24" height="7" rx="3.5" fill="${col()}" stroke="${sd}" stroke-width=".6"/><path d="M${f1(x-9)} ${y}h18" stroke="${c2}" stroke-width="1.6" stroke-linecap="round"/></g>`}}
+  else if(sh==='leaf'){for(let i=0;i<n(6);i++){const [x,y]=P();o+=`<g transform="rotate(${rot()} ${x} ${y})"><path d="M${f1(x-11)} ${y}Q${x} ${f1(y-9)} ${f1(x+11)} ${y}Q${x} ${f1(y+9)} ${f1(x-11)} ${y}z" fill="${col()}"/><path d="M${f1(x-9)} ${y}H${f1(x+9)}" stroke="rgba(255,255,255,.35)" stroke-width=".9"/></g>`}}
+  else if(sh==='sprinkle'){for(let i=0;i<n(34);i++){const [x,y]=P();o+=`<rect x="${f1(x-2.6)}" y="${f1(y-.8)}" width="5.2" height="1.7" rx=".8" fill="${col()}" transform="rotate(${rot()} ${x} ${y})"/>`}}
+  else if(sh==='egg'){for(let i=0;i<n(2);i++){const [x,y]=P();o+=`<ellipse cx="${x}" cy="${y}" rx="14" ry="11" fill="${c1}" stroke="${sd}" stroke-width=".8" transform="rotate(${rot()} ${x} ${y})"/><circle cx="${x}" cy="${y}" r="6" fill="${c2}"/><circle cx="${f1(x-2)}" cy="${f1(y-2)}" r="1.6" fill="#fff" opacity=".5"/>`}}
+  else if(sh==='blob'){for(let i=0;i<n(3);i++){const [x,y]=P();for(let j=0;j<4;j++){const a=j*1.6+r(),d=4.5;o+=`<circle cx="${f1(x+Math.cos(a)*d)}" cy="${f1(y+Math.sin(a)*d)}" r="${f1(5+r()*2.5)}" fill="${c1}" stroke="${c2||sd}" stroke-width=".7"/>`}}}
+  else if(sh==='crescent'){for(let i=0;i<n(3);i++){const [x,y]=P();o+=`<g transform="rotate(${rot()} ${x} ${y})"><path d="M${f1(x-9)} ${y}A9 9 0 0 1 ${f1(x+9)} ${y}" fill="none" stroke="${c1}" stroke-width="7" stroke-linecap="round"/><path d="M${f1(x-3)} ${f1(y-8)}v4M${f1(x+3)} ${f1(y-8)}v4" stroke="${c2}" stroke-width="1.4"/></g>`}}
+  else if(sh==='ring'){for(let i=0;i<n(6);i++){const [x,y]=P();o+=`<circle cx="${x}" cy="${y}" r="6.5" fill="none" stroke="${col()}" stroke-width="3.6"/>`}}
+  else if(sh==='mushroom'){for(let i=0;i<n(5);i++){const [x,y]=P();o+=`<g transform="rotate(${rot()} ${x} ${y})"><path d="M${f1(x-8)} ${y}A8 7 0 0 1 ${f1(x+8)} ${y}z" fill="${c1}"/><rect x="${f1(x-2.5)}" y="${y}" width="5" height="6" rx="1.5" fill="${c2}"/></g>`}}
+  else if(sh==='nori'){for(let i=0;i<n(2);i++){const [x,y]=P();o+=`<rect x="${f1(x-11)}" y="${f1(y-15)}" width="22" height="30" rx="1.5" fill="${c1}" transform="rotate(${Math.round(r()*40-20)} ${x} ${y})"/>`}}
+  else if(sh==='swirl'){for(let i=0;i<n(3);i++){const [x,y]=P();o+=`<circle cx="${x}" cy="${y}" r="8.5" fill="${c1}" stroke="${sd}" stroke-width=".8"/><path d="M${x} ${y}m-1 0a1.5 1.5 0 1 1 3 0a3.5 3.5 0 1 1 -6 0a5.5 5.5 0 1 1 10 0" fill="none" stroke="${c2}" stroke-width="1.4"/>`}}
+  else if(sh==='sheet'){const [x,y]=P();o+=`<rect x="${f1(x-18)}" y="${f1(y-18)}" width="36" height="36" rx="2" fill="${c1}" opacity=".95" transform="rotate(${rot()} ${x} ${y})"/>`}
+  else if(sh==='drizzle'){for(let i=0;i<(big?1:2);i++){const pts=[];const span=g.t==='r'?g.w/2:g.t==='o'?g.rx:g.r;for(let j=0;j<6;j++){const x=100-span*.85+j*span*1.7/5;const [,yy]=P();pts.push([f1(x),yy])}let d=`M${pts[0][0]} ${pts[0][1]}`;for(let j=1;j<pts.length;j++){const m=[f1((pts[j-1][0]+pts[j][0])/2),f1((pts[j-1][1]+pts[j][1])/2)];d+=`Q${pts[j-1][0]} ${pts[j-1][1]} ${m[0]} ${m[1]}`}o+=`<path d="${d}" fill="none" stroke="${c1}" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" opacity=".95"/>`}}
+  return o;
+}
+function surface(b){
+  const r=R(hash(b.id)),c=b.surf;let o='';const cp=(n,f)=>{for(let i=0;i<n;i++)o+=f(pt({t:'c',r:66},r).map(f1))};
+  if(b.pat==='mac')cp(46,([x,y])=>`<path d="M${f1(x-4)} ${y}q4 -6 8 0" fill="none" stroke="${r()<.5?'#e09a2e':'#f7d27a'}" stroke-width="4.2" stroke-linecap="round"/>`);
+  else if(b.pat==='noodle'){for(let y=46;y<=154;y+=9){const h=Math.sqrt(Math.max(0,72*72-(y-100)**2))-6;if(h<8)continue;let d=`M${f1(100-h)} ${y}`;for(let x=-h;x<h;x+=10)d+='q2.5 -3.5 5 0t5 0';o+=`<path d="${d}" fill="none" stroke="#f6e3a8" stroke-width="3" stroke-linecap="round"/>`}}
+  else if(b.pat==='snow')cp(70,([x,y])=>`<circle cx="${x}" cy="${y}" r="${f1(1+r()*1.4)}" fill="${r()<.5?'#ffffff':'#e8ecee'}"/>`);
+  else if(b.pat==='scoops')o+=`<circle cx="76" cy="86" r="30" fill="#fbf1d6"/><circle cx="124" cy="86" r="30" fill="#6b4430"/><circle cx="100" cy="126" r="30" fill="#f2c2bd"/>`;
+  else if(b.pat==='leaves')cp(26,([x,y])=>`<path d="M${f1(x-12)} ${y}Q${x} ${f1(y-11)} ${f1(x+12)} ${y}Q${x} ${f1(y+11)} ${f1(x-12)} ${y}z" fill="${['#8fbf5a','#7aa84b','#b5d27e','#6f9a44'][Math.floor(r()*4)]}" transform="rotate(${Math.round(r()*360)} ${x} ${y})"/>`);
+  else if(b.pat==='grains')cp(90,([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="2.6" ry="1.3" fill="#fffdf6" transform="rotate(${Math.round(r()*180)} ${x} ${y})"/>`);
+  else if(b.pat==='swirl')o+=`<path d="M100 100m-4 0a4 4 0 1 1 8 0a12 12 0 1 1 -22 0a22 22 0 1 1 42 0a32 32 0 1 1 -62 0a42 42 0 1 1 82 0" fill="none" stroke="#ebe3d3" stroke-width="3"/>`;
+  else if(b.pat==='smooth')o+=`<ellipse cx="82" cy="78" rx="30" ry="14" fill="#fff" opacity=".45" transform="rotate(-25 82 78)"/><ellipse cx="128" cy="130" rx="14" ry="6" fill="#fff" opacity=".3" transform="rotate(-25 128 130)"/>`;
+  return o;
+}
+function vessel(b){
+  const shadow=`<ellipse cx="100" cy="106" rx="92" ry="90" fill="rgba(59,47,37,.10)"/>`;
+  const plate=`${shadow}<circle cx="100" cy="100" r="93" fill="#fbf8f2" stroke="#d5c7b1" stroke-width="1.5"/><circle cx="100" cy="100" r="84" fill="none" stroke="#b08a5f" stroke-width=".8" opacity=".55"/>`;
+  const r=R(hash(b.id+'v'));let o='';
+  switch(b.v){
+    case 'bowl':return `${shadow}<circle cx="100" cy="100" r="93" fill="#f7f2e9" stroke="#d5c7b1" stroke-width="1.5"/><circle cx="100" cy="100" r="87" fill="none" stroke="#b08a5f" stroke-width=".9" opacity=".6"/><circle cx="100" cy="100" r="76" fill="${b.surf}"/>${surface(b)}<circle cx="100" cy="100" r="76" fill="none" stroke="rgba(59,47,37,.13)" stroke-width="5"/>`;
+    case 'pizza':for(let i=0;i<12;i++){const [x,y]=pt({t:'c',r:60},r).map(f1);o+=`<circle cx="${x}" cy="${y}" r="${f1(5+r()*6)}" fill="#f8e2a4"/>`}
+      return `${shadow}<circle cx="100" cy="100" r="90" fill="#d99a55" stroke="#b97a3e" stroke-width="1.5"/><circle cx="100" cy="100" r="77" fill="#bf4630"/><circle cx="100" cy="100" r="72" fill="#f2d07a"/>${o}`;
+    case 'waffle':for(let i=0;i<5;i++)for(let j=0;j<5;j++)o+=`<rect x="${32+i*28}" y="${32+j*28}" width="22" height="22" rx="3" fill="#c48845"/>`;
+      return `${plate}<rect x="20" y="20" width="160" height="160" rx="28" fill="#d9a05b" stroke="#b57a3a" stroke-width="1.5"/>${o}`;
+    case 'toast':return `${plate}<rect x="34" y="34" width="132" height="132" rx="20" fill="#c98a45"/><rect x="42" y="44" width="116" height="114" rx="14" fill="#f3dfb5"/>`;
+    case 'burger':for(let i=0;i<30;i++){const [x,y]=pt({t:'c',r:66},r).map(f1);o+=`<circle cx="${x}" cy="${y}" r="1.6" fill="#4f2d20"/>`}
+      return `${plate}<circle cx="100" cy="100" r="80" fill="#d9a05b"/><circle cx="100" cy="100" r="72" fill="#6e4130"/>${o}`;
+    case 'taco':for(let i=0;i<16;i++){const [x,y]=pt({t:'c',r:74},r).map(f1);o+=`<circle cx="${x}" cy="${y}" r="${f1(2+r()*3)}" fill="#d5a960" opacity=".8"/>`}
+      return `${plate}<circle cx="100" cy="100" r="80" fill="#ecd29a"/>${o}`;
+    case 'hotdog':return `${plate}<g transform="rotate(-18 100 100)"><ellipse cx="100" cy="100" rx="86" ry="40" fill="#d9a05b" stroke="#b57a3a" stroke-width="1.2"/><ellipse cx="100" cy="100" rx="78" ry="25" fill="#f0d49a"/><ellipse cx="100" cy="100" rx="76" ry="15" fill="#b2553a"/></g>`;
+    case 'fries':for(let i=0;i<46;i++){const x=f1(36+r()*128),y=f1(56+r()*96);o+=`<rect x="${x}" y="${y}" width="6" height="${f1(26+r()*18)}" rx="2" fill="${r()<.6?'#f2c65a':'#e9b448'}" stroke="#d29a35" stroke-width=".6" transform="rotate(${Math.round(r()*180)} ${x} ${y})"/>`}
+      return `${plate}<rect x="26" y="40" width="148" height="124" rx="14" fill="#f7f2e9" stroke="#d5c7b1"/>${[0,1,2,3,4,5].map(i=>`<rect x="${36+i*24}" y="40" width="10" height="124" fill="#d9c8aa" opacity=".55"/>`).join('')}${o}`;
+  }
+}
+function dishSVG(b,items,p,popIdx){
+  const g=REG[b.v]||REG.bowl;
+  const layers=items.map((it,i)=>{const o=topping(it.k,g,R(hash(b.id+p+it.k+i)));return {o,drz:L[it.k][2]==='drizzle',i}});
+  const order=[...layers.filter(l=>!l.drz),...layers.filter(l=>l.drz)];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="${esc(bn(b))}">${vessel(b)}${order.map(l=>`<g${l.i===popIdx?' class="pop"':''}>${l.o}</g>`).join('')}</svg>`;
+}
+function iconSVG(k){return `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="94" fill="#ece3d3" stroke="#d5c7b1" stroke-width="3"/><g transform="translate(100 100) scale(1.9) translate(-100 -100)">${topping(k,{t:'c',r:32},R(hash('icon'+k)),true)}</g></svg>`}
+
+/* ---------- game logic ---------- */
+function newGame(){
+  const b=base();const bad=shuffle(b.pool.filter(x=>x.f<0)).slice(0,2);const good=shuffle(b.pool.filter(x=>x.f>=0)).slice(0,10-bad.length);
+  Object.assign(S,{screen:'play',money:[20,20],items:[[],[]],lots:shuffle([...bad,...good]).map(x=>x.k),idx:0,hist:[],last:null});
+  setupLot();
+}
+function setupLot(){
+  if(S.idx>=10){S.screen='result';return}
+  const op=S.idx%2,full=[0,1].map(p=>S.items[p].length>=5);S.phase='bid';S.auto=null;S.last=null;
+  if(full[0]||full[1]){const w=full[0]?1:0;S.auto={w,price:S.money[w]>=1?1:0,why:'full',who:1-w}}
+  else if(S.money[0]<1||S.money[1]<1){
+    if(S.money[0]<1&&S.money[1]<1){const w=S.items[0].length<=S.items[1].length?0:1;S.auto={w,price:0,why:'both'}}
+    else{const w=S.money[0]<1?1:0;S.auto={w,price:1,why:'broke',who:1-w}}
+  } else {S.bid=1;S.holder=op;S.turn=1-op}
+}
+const snap=()=>JSON.stringify({money:S.money,items:S.items,idx:S.idx,bid:S.bid,holder:S.holder,turn:S.turn,phase:S.phase,auto:S.auto});
+function push(){S.hist.push(snap());if(S.hist.length>40)S.hist.shift()}
+function undo(){if(!S.hist.length)return;clearTimeout(timer);Object.assign(S,JSON.parse(S.hist.pop()));S.last=null;render()}
+function raise(n){const nb=S.bid+n;if(nb>S.money[S.turn])return;push();S.bid=nb;S.holder=S.turn;S.turn=1-S.turn;render()}
+function award(w,price){
+  push();const k=S.lots[S.idx];S.money[w]-=price;S.items[w].push({k,price});S.phase='sold';S.last={w,k,price,pop:S.items[w].length-1};render();
+  clearTimeout(timer);timer=setTimeout(()=>{S.idx++;setupLot();render()},1500);
+}
+function nextNow(){if(S.phase!=='sold')return;clearTimeout(timer);S.idx++;setupLot();render()}
+
+/* ---------- scoring ---------- */
+const TEX=['crunchy','creamy','chewy','fresh','juicy'];
+function scoreOf(p){
+  const its=S.items[p],fits=its.map(i=>fitOf(i.k)),q=fits.reduce((a,b)=>a+b,0),spent=its.reduce((a,b)=>a+b.price,0);
+  const tags=new Set(its.flatMap(i=>L[i.k][5].split(' ')));
+  const harmony=Math.round(40*Math.min(1,Math.max(0,(q+5)/20)));
+  const texture=Math.min(25,TEX.filter(x=>tags.has(x)).length*5);
+  const pos=fits.reduce((a,f)=>a+Math.max(f,0),0);
+  const value=Math.round(20*Math.min(1,pos/Math.max(spent,4)/1.5));
+  const n3=fits.filter(f=>f===3).length;
+  const high=Math.min(15,(n3>=2?12:n3?9:0)+(tags.has('premium')&&fits[its.findIndex(i=>L[i.k][5].includes('premium'))]>0?3:0));
+  return {p,parts:[harmony,texture,value,high],total:harmony+texture+value+high,spent,left:20-spent,fits,weird:fits.filter(f=>f<0).length};
+}
+const MAX=[40,25,20,15];
+function comment(sc){
+  const its=S.items[sc.p],c=t().c,b=base();if(!its.length)return '';
+  let bi=0,wi=0;sc.fits.forEach((f,i)=>{if(f>sc.fits[bi])bi=i;if(f<sc.fits[wi])wi=i});
+  let a=sc.fits[wi]<=-2?c.worst(tn(its[wi].k),bn(b)):Math.min(...sc.fits)>=2?c.clean:sc.fits[bi]===3?c.hero(tn(its[bi].k)):c.plain;
+  if(S.lang==='en'&&a===c.hero(tn(its[bi].k)))a=a.charAt(0).toUpperCase()+a.slice(1);
+  const m=sc.left===0?c.all:sc.left>=8?c.cheap(sc.spent):c.mid(sc.spent,sc.left);
+  return a+(S.lang==='zh'?'':' ')+m;
+}
+function results(){
+  const sc=[scoreOf(0),scoreOf(1)];
+  let w=sc[0].total===sc[1].total?(sc[0].left===sc[1].left?-1:(sc[0].left>sc[1].left?0:1)):(sc[0].total>sc[1].total?0:1);
+  const badges=[[],[]];
+  if(sc[0].parts[2]!==sc[1].parts[2])badges[sc[0].parts[2]>sc[1].parts[2]?0:1].push(t().bValue);
+  if(sc[0].weird!==sc[1].weird)badges[sc[0].weird>sc[1].weird?0:1].push(t().bWild);
+  sc.forEach((s,i)=>{if(s.left===0)badges[i].push(t().bAll)});
+  return {sc,w,badges};
+}
+
+/* ---------- render ---------- */
+const app=document.getElementById('app');
+function header(){return `<header><button class="brand" data-a="home" aria-label="20 Dollars"><b>20 Dollars</b>${S.lang==='zh'?'<i>二十塊</i>':''}</button><div class="lang" role="group" aria-label="Language"><button data-l="zh" class="${S.lang==='zh'?'on':''}">中文</button><button data-l="en" class="${S.lang==='en'?'on':''}">EN</button></div></header>`}
+function home(){
+  const b=base(),x=t();
+  return `<h1>${S.lang==='zh'?'每人 $20，<br>搶出最好吃的一碗':'$20 each.<br>Build the better bowl.'}</h1><p class="lead">${x.tag}</p>
+  ${ONLINE_OK?`<div class="seg" role="group"><button data-m="local" class="${S.mode==='local'?'on':''}" ${S.online?'disabled':''}>${x.mLocal}</button><button data-m="online" class="${S.mode==='online'?'on':''}" ${S.online?'disabled':''}>${x.mOnline}</button></div>`:''}
+  <div class="card pick"><div>${dishSVG(b,[],0,-1)}</div><div><small>${x.today}</small><h2>${esc(bn(b))}</h2>${S.online==='guest'?'':`<button class="btn ghost" data-a="skip">↻ ${x.skip}</button>`}</div></div>
+  ${S.online==='guest'?'':`<div class="chips" role="group">${B.map(o=>`<button class="chip ${o.id===S.base?'on':''}" data-b="${o.id}">${esc(bn(o))}</button>`).join('')}</div>`}
+  ${S.mode==='online'?onlinePanel():`<div class="names">${[0,1].map(p=>`<label><span class="lbl">${x.p} ${p+1}</span><input id="name${p}" maxlength="12" placeholder="${p?x.p2:x.p1}" value="${esc(S.names[p])}" autocomplete="off"></label>`).join('')}</div>
+  <button class="btn start" data-a="start">${x.start} →</button>`}
+  <ol class="rules card">${x.rules.map(r=>`<li>${r}</li>`).join('')}</ol>`;
+}
+function play(){
+  const b=base(),x=t(),k=S.lots[S.idx];
+  const col=p=>{const on=S.phase==='bid'&&!S.auto&&S.turn===p;return `<div class="pl ${on?'on':''}">${on&&(!S.online||p===S.me)?`<span class="tag">${x.yourTurn}</span>`:''}<div class="ph"><b>${esc(nm(p))}${S.online&&p===S.me?` <small class="me">(${x.you})</small>`:''}</b><span class="money">$${S.money[p]}</span></div><div class="dish">${dishSVG(b,S.items[p],p,S.last&&S.last.w===p?S.last.pop:-1)}</div><div class="cnt" aria-label="${S.items[p].length}/5">${[0,1,2,3,4].map(i=>`<i class="${i<S.items[p].length?'f':''}"></i>`).join('')}</div></div>`};
+  let act='';
+  if(S.phase==='sold'){const l=S.last;act=`<div class="sold card"><strong>${l.price?x.won(esc(nm(l.w)),l.price,esc(tn(l.k))):x.wonFree(esc(nm(l.w)),esc(tn(l.k)))}</strong><p>${S.lang==='zh'?`剩 $${S.money[l.w]}`:`$${S.money[l.w]} left`}</p><button class="btn ghost" data-a="next">${x.next} →</button></div>`}
+  else if(S.auto){const a=S.auto;const msg=a.why==='both'?x.bothBroke:(a.why==='full'?x.full:x.broke)(esc(nm(a.who)),esc(nm(a.w)));act=`<div class="sold card"><strong>${msg}</strong><p>${a.price?x.giveSub(esc(nm(a.w)),a.price):''}</p><button class="btn" data-a="auto">${x.ok} →</button></div>`}
+  else{const m=S.money[S.turn],mine=!S.online||S.turn===S.me;act=`<p class="prompt">${mine?x.turn(esc(nm(S.turn)),esc(nm(S.holder))):x.waitTurn(esc(nm(S.turn)))}</p><div class="raises">${[1,2,5].map(n=>`<button class="btn ghost" data-r="${n}" ${S.bid+n>m||!mine?'disabled':''}>+$${n}</button>`).join('')}</div><button class="btn give" data-a="give" ${mine?'':'disabled'}>${x.give(esc(nm(S.holder)))}<small>${x.giveSub(esc(nm(S.holder)),S.bid)}</small></button>`}
+  const bidBox=S.auto||S.phase==='sold'?`<div class="bid"><small>${x.now}</small><strong>$${S.phase==='sold'?S.last.price:S.auto.price}</strong></div>`:`<div class="bid"><small>${x.now}</small><strong>$${S.bid}</strong><span>${x.holds(esc(nm(S.holder)))}</span></div>`;
+  return `<div class="topic"><b>${esc(bn(b))}</b><span>${x.lot(Math.min(S.idx+1,10))}</span></div>
+  <div class="dishes">${col(0)}${col(1)}</div>
+  <div class="lot card">${iconSVG(k)}<div><div class="lotName">${esc(tn(k))}</div><div class="lotSub">${S.lang==='zh'?esc(nm(S.idx%2))+' 先手':esc(nm(S.idx%2))+' opens'}</div></div>${bidBox}</div>
+  ${act}
+  <div class="minor"><button class="link" data-a="undo" ${(S.online==='guest'?S.hasUndo:S.hist.length)?'':'disabled'}>${x.undo}</button><button class="link" data-a="${S.online?'leave':'home'}">${S.online?x.leave:x.quit}</button></div>`;
+}
+function result(){
+  const x=t(),b=base(),{sc,w,badges}=results();
+  const card=p=>{const s=sc[p];return `<div class="card rc ${w===p?'win':''}"><div class="dish">${dishSVG(b,S.items[p],p,-1)}</div><div class="rname">${esc(nm(p))}</div><div class="score"><strong>${s.total}</strong><span>/100</span></div>
+    <div class="bars">${x.cats.map((c,i)=>`<div class="bar"><span>${c}</span><u><i style="width:${Math.round(s.parts[i]/MAX[i]*100)}%"></i></u><em>${s.parts[i]}</em></div>`).join('')}</div>
+    ${badges[p].length?`<div class="badges">${badges[p].map(g=>`<span class="badge">${g}</span>`).join('')}</div>`:''}
+    <p class="quote">${esc(comment(s))}</p>
+    <ul class="items">${S.items[p].map((it,i)=>`<li><div>${esc(tn(it.k))}<span>${x.fit[s.fits[i]]}</span></div><b>$${it.price}</b></li>`).join('')}<li><div><span>${x.left(s.left)}</span></div><b></b></li></ul></div>`};
+  return `<div class="verdict"><small class="lbl">${esc(x.verdictSub(bn(b)))}</small><h1>${w<0?x.tie:esc(x.wins(nm(w)))}</h1><p class="lbl" style="margin:0">${sc[0].total} : ${sc[1].total}</p></div>
+  <div class="res">${card(0)}${card(1)}</div>
+  <div class="acts"><button class="btn" data-a="save">${x.save}</button>${S.online==='guest'?`<p class="note">${x.againWait}</p><button class="btn ghost" data-a="leave">${x.leave}</button>`:`<div class="acts2"><button class="btn ghost" data-a="again">${x.again}</button><button class="btn ghost" data-a="${S.online?'leave':'home'}">${S.online?x.leave:x.home}</button></div>`}</div>`;
+}
+function render(){
+  document.documentElement.lang=S.lang==='zh'?'zh-Hant':'en';document.body.className=S.lang;
+  const body=S.screen==='home'?home():S.screen==='play'?play():result();
+  app.innerHTML=header()+body;
+  sendState();
+}
+function readNames(){[0,1].forEach(p=>{const el=document.getElementById('name'+p);if(el)S.names[p]=el.value})}
+
+app.addEventListener('click',e=>{
+  const el=e.target.closest('button');if(!el)return;
+  if(el.dataset.l){readNames();S.lang=el.dataset.l;try{localStorage.setItem('twenty-lang',S.lang)}catch(_){}render();return}
+  if(el.dataset.b){readNames();S.base=el.dataset.b;render();return}
+  if(el.dataset.r){act('raise',+el.dataset.r);return}
+  if(el.dataset.m){S.mode=el.dataset.m;S.net={st:'idle',code:'',msg:''};render();return}
+  const a=el.dataset.a;
+  if(a==='skip'){readNames();const o=B.filter(x=>x.id!==S.base);S.base=o[Math.floor(Math.random()*o.length)].id;render()}
+  else if(a==='start'){if(S.online==='guest')return;if(S.mode==='online'&&S.net.st!=='connected')return;readNames();newGame();render();window.scrollTo(0,0)}
+  else if(a==='give'||a==='auto'||a==='next'||a==='undo')act(a);
+  else if(a==='create')createRoom();
+  else if(a==='join')joinRoom(S.joinCode);
+  else if(a==='leave')leave();
+  else if(a==='copy'){const u=inviteUrl();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>{S.copied=true;render();setTimeout(()=>{S.copied=false;render()},1500)}).catch(()=>{})}
+  else if(a==='share'){navigator.share&&navigator.share({title:'20 Dollars',url:inviteUrl()}).catch(()=>{})}
+  else if(a==='home'){clearTimeout(timer);S.screen='home';render()}
+  else if(a==='again'){if(S.online==='guest')return;const o=B.filter(x=>x.id!==S.base);S.base=o[Math.floor(Math.random()*o.length)].id;newGame();render();window.scrollTo(0,0)}
+  else if(a==='save')saveCard();
+  else if(a==='close'){const m=document.querySelector('.modal');if(m)m.remove()}
+});
+app.addEventListener('input',e=>{const id=e.target.id;if(!id)return;if(id.startsWith('name'))S.names[+id.slice(4)]=e.target.value;else if(id==='myname')S.myName=e.target.value;else if(id==='code'){e.target.value=e.target.value.toUpperCase();S.joinCode=e.target.value}});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='code')joinRoom(S.joinCode)});
+
+/* ---------- online play (PeerJS, host is authoritative) ---------- */
+let peer=null,conn=null,joinTimer=null;
+const SYNC=['screen','base','names','money','items','lots','idx','bid','holder','turn','phase','auto','last'];
+const ALPHA='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const pid=c=>'twenty-dollars-room-'+c.toLowerCase();
+const inviteUrl=()=>location.origin+location.pathname+'?room='+S.net.code;
+function sendState(){if(S.online==='host'&&conn&&conn.open){const o={};SYNC.forEach(k=>o[k]=S[k]);o.hasUndo=S.hist.length>0;try{conn.send({t:'state',s:o})}catch(e){}}}
+function loadPeer(){return window.Peer?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='peerjs.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+function teardown(){clearTimeout(joinTimer);const c=conn,p=peer;conn=null;peer=null;try{c&&c.close()}catch(e){}try{p&&p.destroy()}catch(e){}}
+function netErr(msg){clearTimeout(timer);S.online=null;S.me=null;S.net={st:'error',code:'',msg};S.screen='home';teardown();render()}
+function leave(){clearTimeout(timer);S.online=null;S.me=null;S.net={st:'idle',code:'',msg:''};S.screen='home';teardown();render()}
+function act(a,n){if(S.online==='guest'){if(conn&&conn.open)conn.send({t:'act',a,n});return}doAct(a,n,S.online==='host'?0:null)}
+function doAct(a,n,from){
+  if(S.screen!=='play')return;
+  if(a==='raise'||a==='give'){if(S.phase!=='bid'||S.auto)return;if(from!==null&&from!==S.turn)return;if(a==='raise'){if([1,2,5].includes(n))raise(n)}else award(S.holder,S.bid)}
+  else if(a==='auto'){if(S.auto&&S.phase==='bid')award(S.auto.w,S.auto.price)}
+  else if(a==='next')nextNow();
+  else if(a==='undo')undo();
+}
+function wire(c){
+  c.on('open',()=>{if(S.online==='guest')c.send({t:'hello',name:String(S.names[1]||'').slice(0,12)})});
+  c.on('data',onData);
+  c.on('close',()=>{if(c===conn&&S.online)netErr(t().lost)});
+  c.on('error',()=>{if(c===conn&&S.online)netErr(t().lost)});
+}
+function onData(d){
+  if(!d||typeof d!=='object')return;
+  if(S.online==='host'){
+    if(d.t==='hello'){S.names[1]=String(d.name||'').slice(0,12);S.net={...S.net,st:'connected'};render()}
+    else if(d.t==='act')doAct(String(d.a),Number(d.n),1);
+  }else if(S.online==='guest'){
+    if(d.t==='state'&&d.s&&typeof d.s==='object'){clearTimeout(joinTimer);
+      const s=d.s;if(!B.some(b=>b.id===s.base))return;
+      SYNC.forEach(k=>{if(k in s)S[k]=s[k]});S.names=[0,1].map(i=>String((s.names||[])[i]||'').slice(0,12));
+      S.items=[0,1].map(i=>((s.items||[])[i]||[]).filter(it=>it&&L[it.k]));S.lots=(s.lots||[]).filter(k=>L[k]);
+      S.hasUndo=!!s.hasUndo;S.net={...S.net,st:'connected'};render()}
+    else if(d.t==='full')netErr(t().roomFull);
+  }
+}
+async function createRoom(tries=0){
+  S.names[0]=S.myName;S.net={st:'creating',code:'',msg:''};render();
+  try{await loadPeer()}catch(e){return netErr(t().netFail)}
+  const code=Array.from({length:4},()=>ALPHA[Math.floor(Math.random()*ALPHA.length)]).join('');
+  const p=new Peer(pid(code));peer=p;
+  p.on('open',()=>{if(peer!==p)return;S.online='host';S.me=0;S.net={st:'waiting',code,msg:''};render()});
+  p.on('connection',c=>{if(conn&&conn.open){c.on('open',()=>{c.send({t:'full'});setTimeout(()=>c.close(),500)});return}conn=c;wire(c)});
+  p.on('error',e=>{if(peer!==p)return;if(e.type==='unavailable-id'&&tries<4){teardown();createRoom(tries+1)}else if(e.type==='peer-unavailable'||(S.net.st==='connected'&&e.type==='network'))return;else netErr(t().netFail)});
+  p.on('disconnected',()=>{if(peer===p&&!p.destroyed)try{p.reconnect()}catch(e){}});
+}
+async function joinRoom(code){
+  code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==4)return;
+  S.names[1]=S.myName;S.net={st:'connecting',code,msg:''};render();
+  try{await loadPeer()}catch(e){return netErr(t().netFail)}
+  const p=new Peer();peer=p;S.online='guest';S.me=1;
+  p.on('open',()=>{if(peer!==p)return;conn=p.connect(pid(code),{reliable:true});wire(conn);joinTimer=setTimeout(()=>{if(S.online==='guest'&&S.net.st==='connecting')netErr(t().notFound)},15000)});
+  p.on('error',e=>{if(peer!==p)return;netErr(e.type==='peer-unavailable'?t().notFound:t().netFail)});
+}
+function onlinePanel(){
+  const x=t(),n=S.net;
+  if(!S.online&&(n.st==='idle'||n.st==='error'))return `${n.st==='error'?`<p class="err">${esc(n.msg)}</p>`:''}
+    <label class="one"><span class="lbl">${x.yourName}</span><input id="myname" maxlength="12" placeholder="${x.yourName}" value="${esc(S.myName)}" autocomplete="off"></label>
+    <button class="btn start" data-a="create">${x.create}</button>
+    <p class="or">${x.or}</p>
+    <div class="joinrow"><input id="code" maxlength="4" placeholder="${x.code}" value="${esc(S.joinCode)}" autocapitalize="characters" autocomplete="off" spellcheck="false"><button class="btn ghost" data-a="join">${x.join}</button></div>`;
+  if(n.st==='creating'||n.st==='connecting')return `<div class="card online"><p>${x.connecting}</p></div><button class="link" data-a="leave">${x.leave}</button>`;
+  if(S.online==='guest')return `<div class="card online"><small class="lbl">${x.code}</small><div class="code">${esc(n.code)}</div><p>${x.hostWait}</p></div><div class="center"><button class="link" data-a="leave">${x.leave}</button></div>`;
+  const ready=n.st==='connected';
+  return `<div class="card online"><small class="lbl">${x.code}</small><div class="code">${esc(n.code)}</div>
+    ${ready?`<p class="ok">${x.connected(esc(nm(1)))}</p>`:`<p>${x.invite}</p><div class="url">${esc(inviteUrl())}</div><div class="acts2"><button class="btn ghost" data-a="copy">${S.copied?x.copied:x.copy}</button>${navigator.share?`<button class="btn ghost" data-a="share">${x.share}</button>`:''}</div><p class="lbl">${x.waiting}</p>`}</div>
+    ${ready?`<button class="btn start" data-a="start">${x.start} →</button>`:''}<div class="center"><button class="link" data-a="leave">${x.leave}</button></div>`;
+}
+
+/* ---------- result card image ---------- */
+function loadImg(svg){return new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)})}
+function wrap(ctx,text,maxW){const zh=S.lang==='zh';const parts=zh?[...text]:text.split(' ');const lines=[];let cur='';for(const p of parts){const nx=cur?(zh?cur+p:cur+' '+p):p;if(ctx.measureText(nx).width>maxW&&cur){lines.push(cur);cur=p}else cur=nx}if(cur)lines.push(cur);return lines}
+async function saveCard(){
+  const x=t(),b=base(),{sc,w}=results();
+  const m=document.createElement('div');m.className='modal';m.innerHTML=`<div class="sheet"><p>${x.making}</p></div>`;app.appendChild(m);
+  try{
+    const serif=S.lang==='zh'?'"Noto Serif TC", serif':'"Cormorant Garamond", Georgia, serif';
+    const allText='20 Dollars'+x.cardTag+x.today+bn(b)+nm(0)+nm(1)+(w<0?x.tie:x.wins(nm(w)))+S.items.flat().map(i=>tn(i.k)).join('')+comment(sc[0])+comment(sc[1])+x.footer+x.sub+'0123456789$/:';
+    if(document.fonts){await Promise.all([`600 60px ${serif}`,'500 30px Inter','600 30px Inter','600 72px "Cormorant Garamond"'].map(f=>document.fonts.load(f,allText).catch(()=>{})))}
+    const c=document.createElement('canvas');c.width=1080;c.height=1920;const g=c.getContext('2d');
+    g.fillStyle='#ede5d8';g.fillRect(0,0,1080,1920);g.strokeStyle='#d5c7b1';g.lineWidth=2;g.strokeRect(48,48,984,1824);g.strokeStyle='#b08a5f';g.lineWidth=1;g.strokeRect(60,60,960,1800);
+    g.textAlign='center';g.fillStyle='#3b2f25';
+    g.font='600 76px "Cormorant Garamond", Georgia, serif';g.fillText('20 Dollars',540,175);
+    g.fillStyle='#6f5f4e';g.font=`500 30px ${S.lang==='zh'?'"Noto Serif TC", serif':'Inter, sans-serif'}`;g.fillText((S.lang==='zh'?x.sub+' · ':'')+x.cardTag,540,228);
+    g.fillStyle='#b08a5f';g.fillRect(500,262,80,2);
+    g.fillStyle='#6f5f4e';g.font='500 28px Inter, "Noto Serif TC", sans-serif';g.fillText(x.today,540,330);
+    g.fillStyle='#3b2f25';g.font=`600 72px ${serif}`;g.fillText(bn(b),540,410);
+    const imgs=await Promise.all([0,1].map(p=>loadImg(dishSVG(b,S.items[p],p,-1))));
+    [0,1].forEach(p=>{
+      const cx=p?790:290,s=sc[p];
+      if(w===p){g.fillStyle='#f7f2e9';g.strokeStyle='#3b2f25';g.lineWidth=3;g.beginPath();g.roundRect?g.roundRect(cx-235,470,470,1020,28):g.rect(cx-235,470,470,1020);g.fill();g.stroke()}
+      g.drawImage(imgs[p],cx-200,500,400,400);
+      g.fillStyle='#3b2f25';g.font='600 36px Inter, "Noto Serif TC", sans-serif';g.fillText(nm(p).slice(0,12),cx,965);
+      g.font='600 140px "Cormorant Garamond", Georgia, serif';const sw=g.measureText(String(s.total)).width;g.fillText(String(s.total),cx-30,1105);
+      g.fillStyle='#6f5f4e';g.font='500 30px Inter, sans-serif';g.textAlign='left';g.fillText('/100',cx-30+sw/2+8,1105);g.textAlign='center';
+      g.font='500 30px Inter, "Noto Serif TC", sans-serif';
+      S.items[p].forEach((it,i)=>{const y=1175+i*52;g.textAlign='left';g.fillStyle='#3b2f25';g.fillText(tn(it.k).slice(0,16),cx-195,y);g.textAlign='right';g.fillText('$'+it.price,cx+195,y)});
+      g.textAlign='left';g.fillStyle='#6f5f4e';g.fillText(x.left(s.left),cx-195,1175+5*52);g.textAlign='center';
+    });
+    g.fillStyle='#3b2f25';g.font=`600 64px ${serif}`;g.fillText(w<0?x.tie:x.wins(nm(w)),540,1590);
+    g.font=`500 34px ${S.lang==='zh'?'"Noto Serif TC", serif':'"Cormorant Garamond", Georgia, serif'}`;g.fillStyle='#3b2f25';
+    wrap(g,comment(sc[w<0?0:w]),820).slice(0,3).forEach((ln,i)=>g.fillText(ln,540,1665+i*50));
+    g.fillStyle='#6f5f4e';g.font='500 26px Inter, sans-serif';g.fillText(x.footer,540,1825);
+    const url=c.toDataURL('image/png');
+    m.innerHTML=`<div class="sheet"><img src="${url}" alt="${esc(x.saveTitle)}"><p>${x.saveHint}</p><div class="acts2"><a class="btn" id="dlBtn" href="${url}" download="20-dollars-${b.id}.png">${x.dl}</a><button class="btn ghost" data-a="close">${x.close}</button></div></div>`;
+    const dl=document.getElementById('dlBtn');
+    if(window.claude&&typeof window.claude.use==='function'){
+      dl.addEventListener('click',async ev=>{ev.preventDefault();
+        try{const d=await window.claude.use('downloads');if(!d){dl.hidden=true;return}
+          const blob=await (await fetch(url)).blob();await d.save({filename:`20-dollars-${b.id}.png`,data:blob})}catch(e){}});
+    }
+  }catch(err){m.innerHTML=`<div class="sheet"><p>${S.lang==='zh'?'圖片產生失敗，請直接截圖。':'Couldn’t make the image. Please take a screenshot instead.'}</p><button class="btn ghost" data-a="close">${x.close}</button></div>`}
+}
+app.addEventListener('click',e=>{if(e.target.classList&&e.target.classList.contains('modal'))e.target.remove()});
+
+/* ---------- boot ---------- */
+function start(d){if(d&&d.S&&d.S.screen){Object.assign(S,d.S,{online:null,me:null,net:{st:'idle',code:'',msg:''}});if(S.phase==='sold'){S.idx++;setupLot()}}
+  try{const q=new URLSearchParams(location.search).get('room');if(q&&ONLINE_OK){S.mode='online';S.joinCode=q.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4)}}catch(e){}
+  render()}
+window.claude?.hot?.snapshot?.(()=>({S:{...S,hist:[],online:null,me:null}}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
