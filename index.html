@@ -248,7 +248,11 @@ sesame:['芝麻','Sesame seeds','sprinkle','#f1e4c6','','crunchy'],
 bamboo:['筍乾','Bamboo shoots','strip','#c9a35e','#e3c789','crunchy'],
 sprouts:['豆芽菜','Bean sprouts','strip','#f2ead0','#e0d3ad','fresh crunchy'],
 mentaiko:['明太子','Mentaiko','blob','#e9774f','#f3a585','savory creamy'],
-caviar:['魚子醬','Caviar','ball','#1f1f22','','savory premium']
+caviar:['魚子醬','Caviar','ball','#1f1f22','','savory premium'],
+tuna:['鮪魚','Tuna','blob','#dcc5a6','#c4a985','savory creamy'],
+hashbrown:['薯餅','Hash brown','cube','#e3a94a','#c98d33','crunchy savory'],
+floss:['肉鬆','Pork floss','sprinkle','#c4863f','','savory'],
+soyPaste:['醬油膏','Soy paste','drizzle','#4a2e1f','','savory sweet']
 };
 /* id, zh, en, vessel, surface colour, surface pattern, pool (topping:fit, fit from -2 to 3) */
 const B=[
@@ -267,6 +271,7 @@ const B=[
 ['hotdog','熱狗','Hot dog','hotdog','#b2553a','','mustard:3 ketchup:2 onion:2 pickle:2 cheeseSauce:2 jalapeno:2 bacon:2 kimchi:2 potatoChips:1 chiliFlakes:1 avocado:1 pineapple:0 whipped:-2 sprinkles:-2'],
 ['fries','薯條','Fries','fries','#f2c65a','','cheeseSauce:3 truffle:3 bacon:2 sourCream:2 parm:2 garlic:2 beef:2 ketchup:2 mayo:2 scallion:1 vanilla:1 chocolate:-1 condensed:-1 gummy:-2'],
 ['salad','沙拉','Salad','bowl','#a9c776','leaves','avocado:3 tomato:2 cucumber:2 parm:2 chicken:2 shrimp:2 egg:2 almonds:2 olive:2 crumbs:2 bacon:2 lemon:2 strawberry:1 caramel:-1 gummy:-2 marshmallow:-2'],
+['danbing','蛋餅','Taiwanese egg crepe','danbing','#f6e3a6','','cheeseSlice:3 hashbrown:3 floss:3 basil:3 soyPaste:3 corn:2 tuna:2 bacon:2 ham:2 sausage:2 hotSauce:2 kimchi:1 mayo:1 chocolate:-2 gummy:-2 whipped:-2'],
 ['yogurt','優格碗','Yogurt bowl','bowl','#f8f4ec','swirl','granola:3 blueberry:3 honey:3 strawberry:2 banana:2 almonds:2 mango:2 cereal:2 chocolate:1 matcha:1 gold:1 bacon:-2 hotSauce:-2 wasabi:-2']
 ].map(([id,zh,en,v,surf,pat,pool])=>({id,zh,en,v,surf,pat,pool:pool.split(' ').map(s=>{const [k,f]=s.split(':');return {k,f:+f}})}));
 const MULTI=['#e46f8a','#f2c14e','#7fb3d5','#9bc46a','#b9a0c9','#f08a5d'];
@@ -317,7 +322,7 @@ const shuffle=(a,r=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){cons
 const f1=n=>Math.round(n*10)/10;
 
 /* ---------- drawing ---------- */
-const REG={bowl:{t:'c',r:60},pizza:{t:'c',r:60},waffle:{t:'r',w:112,h:112},toast:{t:'r',w:96,h:96},burger:{t:'c',r:56},taco:{t:'c',r:60},hotdog:{t:'o',rx:62,ry:17},fries:{t:'r',w:112,h:78}};
+const REG={bowl:{t:'c',r:60},pizza:{t:'c',r:60},waffle:{t:'r',w:112,h:112},toast:{t:'r',w:96,h:96},burger:{t:'c',r:56},taco:{t:'c',r:60},hotdog:{t:'o',rx:62,ry:17},fries:{t:'r',w:112,h:78},danbing:{t:'r',w:118,h:46}};
 function pt(g,r){if(g.t==='r')return [100+(r()-.5)*g.w,100+(r()-.5)*g.h];const a=r()*6.283,d=Math.sqrt(r());if(g.t==='o')return [100+Math.cos(a)*d*g.rx,100+Math.sin(a)*d*g.ry];return [100+Math.cos(a)*d*g.r,100+Math.sin(a)*d*g.r]}
 function topping(k,g,r,big){
   const [,,sh,c1,c2]=L[k];const col=()=>c1==='multi'?MULTI[Math.floor(r()*MULTI.length)]:c1;let o='';const P=()=>pt(g,r).map(f1);const rot=()=>Math.round(r()*360);const sd='rgba(59,47,37,.18)';
@@ -367,6 +372,8 @@ function vessel(b){
     case 'taco':for(let i=0;i<16;i++){const [x,y]=pt({t:'c',r:74},r).map(f1);o+=`<circle cx="${x}" cy="${y}" r="${f1(2+r()*3)}" fill="#d5a960" opacity=".8"/>`}
       return `${plate}<circle cx="100" cy="100" r="80" fill="#ecd29a"/>${o}`;
     case 'hotdog':return `${plate}<g transform="rotate(-18 100 100)"><ellipse cx="100" cy="100" rx="86" ry="40" fill="#d9a05b" stroke="#b57a3a" stroke-width="1.2"/><ellipse cx="100" cy="100" rx="78" ry="25" fill="#f0d49a"/><ellipse cx="100" cy="100" rx="76" ry="15" fill="#b2553a"/></g>`;
+    case 'danbing':for(let i=0;i<5;i++){const x=24+i*31;o+=`<rect x="${x}" y="66" width="28" height="68" rx="9" fill="#f1d9a0" stroke="#c99a52" stroke-width="1.2"/><rect x="${x+4}" y="72" width="20" height="56" rx="6" fill="#f6e3a6"/><path d="M${x+7} 80q7 6 14 0M${x+7} 100q7 6 14 0M${x+7} 120q7 6 14 0" fill="none" stroke="#e9c25a" stroke-width="3" stroke-linecap="round"/>`}
+      return `${plate}${o}`;
     case 'fries':for(let i=0;i<46;i++){const x=f1(36+r()*128),y=f1(56+r()*96);o+=`<rect x="${x}" y="${y}" width="6" height="${f1(26+r()*18)}" rx="2" fill="${r()<.6?'#f2c65a':'#e9b448'}" stroke="#d29a35" stroke-width=".6" transform="rotate(${Math.round(r()*180)} ${x} ${y})"/>`}
       return `${plate}<rect x="26" y="40" width="148" height="124" rx="14" fill="#f7f2e9" stroke="#d5c7b1"/>${[0,1,2,3,4,5].map(i=>`<rect x="${36+i*24}" y="40" width="10" height="124" fill="#d9c8aa" opacity=".55"/>`).join('')}${o}`;
   }
