@@ -148,6 +148,7 @@ input{font:16px Inter,"Noto Serif TC",sans-serif;padding:12px;border:1px solid v
 .chip.on.played{color:var(--card);border-style:solid}
 .chip small{font-size:12px;opacity:.8}
 .playedNote{font-size:13px;color:var(--muted);margin:-6px 0 10px}
+.discard{width:100%;margin-top:10px}
 .me{font-weight:400;color:var(--muted);font-size:12px}
 .start+.rules,.center+.rules{margin-top:18px}
 @media (max-width:380px){.pick{grid-template-columns:110px minmax(0,1fr)}.lot{grid-template-columns:52px minmax(0,1fr) auto}.lot svg{width:52px;height:52px}.bid strong{font-size:34px}}
@@ -275,9 +276,9 @@ const B=[
 const MULTI=['#e46f8a','#f2c14e','#7fb3d5','#9bc46a','#b9a0c9','#f08a5d'];
 const T={
 zh:{sub:'二十塊',tag:'兩個人、一道菜、每人 $20。輪流喊價搶配料，最後交給 AI 評審打分。',today:'今日題目',skip:'換一道',p:'玩家',p1:'玩家一',p2:'玩家二',start:'開始競標',
-rules:['抽一道菜，兩人各有 $20。','配料一次出現一個，先手自動出價 $1。','輪到你時，可以加價，或把配料「給對方」；對方用自己出的價買下。','出價不能超過自己剩的錢；配料數量沒有上限，有錢就能一直加。','有人沒錢了，就由另一人決定每個配料要用 $1 買下，還是免費給沒錢的人。','10 個配料拍完，AI 評審幫兩碗打分。'],
+rules:['抽一道菜，兩人各有 $20。','配料一次出現一個，先手自動出價 $1。','輪到你時，可以加價，或把配料「給對方」；對方用自己出的價買下。','出價不能超過自己剩的錢；配料數量沒有上限，有錢就能一直加。','有人沒錢了，就由另一人決定每個配料：用 $1 買下、免費給沒錢的人，或直接放棄。','10 個配料拍完，AI 評審幫兩碗打分。'],
 lot:(i)=>`第 ${i} / 10 個配料`,now:'目前出價',holds:n=>`${n} 出價`,turn:(a,b)=>`輪到 <b>${a}</b>：要加價，還是給 <b>${b}</b>？`,
-give:n=>`不要了，給 ${n}`,cnt:n=>`${n} 個配料`,chooseQ:(a,b,t)=>`${b} 沒錢了。<b>${a}</b>，${t}要用 $1 買下，還是免費給 ${b}？`,take:'我要（$1）',passFree:n=>`不要，免費給 ${n}`,giveSub:(n,p)=>`${n} 以 $${p} 買下`,won:(n,p,t)=>`${n} 以 $${p} 拿下${t}`,wonFree:(n,t)=>`${t} 免費送進 ${n} 的碗`,
+give:n=>`不要了，給 ${n}`,cnt:n=>`${n} 個配料`,chooseQ:(a,b,t)=>`${b} 沒錢了。<b>${a}</b>，${t}要用 $1 買下、免費給 ${b}，還是直接放棄？`,discard:'放棄這個料',discarded:t=>`沒人拿${t}，跳過`,take:'我要（$1）',passFree:n=>`不要，免費給 ${n}`,giveSub:(n,p)=>`${n} 以 $${p} 買下`,won:(n,p,t)=>`${n} 以 $${p} 拿下${t}`,wonFree:(n,t)=>`${t} 免費送進 ${n} 的碗`,
 full:(a,b)=>`${a} 已經有 5 個配料，這個自動歸 ${b}。`,broke:(a,b)=>`${a} 沒錢了，這個自動歸 ${b}。`,bothBroke:'兩邊都沒錢了，這個免費加進去。',ok:'收下',next:'下一個',
 undo:'復原上一步',quit:'回首頁',judge:'AI 評審評分中…',wins:n=>`${n} 勝出`,tie:'平手',verdictSub:b=>`AI 評審 · ${b}`,
 cats:['搭配','層次','划算','亮點'],save:'存成圖片',again:'下一道菜',playedTag:'玩過了',playedNote:'這道已經玩過了，要換一道嗎？',home:'回首頁',paid:p=>`$${p}`,
@@ -288,9 +289,9 @@ mLocal:'同一支手機',mOnline:'線上連線',yourName:'你的名字',create:'
 c:{clean:'每一樣都放對位置，這碗可以直接上菜單。',hero:x=>`${x}是這碗的靈魂。`,plain:'穩穩的，沒有驚喜也沒有事故。',
 all:'$20 花到一毛不剩，氣勢滿分。',cheap:s=>`只花 $${s}，省錢也省得很有品味。`,mid:(s,l)=>`花了 $${s}，留下 $${l}。`},sep:'、'},
 en:{sub:'',tag:'Two players, one dish, $20 each. Bid on toppings one at a time, then let the AI judge decide.',today:'Today’s dish',skip:'Skip',p:'Player',p1:'Player 1',p2:'Player 2',start:'Start bidding',
-rules:['Draw a dish. Each player gets $20.','Toppings come up one at a time; whoever opens bids $1 automatically.','On your turn, raise, or give it away: the other player buys it at their own bid.','You can’t bid more than you have. There\u2019s no limit on toppings: keep adding as long as you have money.','If someone runs out of money, the other player decides on each topping: buy it for $1, or give it to the broke player for free.','After 10 toppings, the AI judge scores both dishes.'],
+rules:['Draw a dish. Each player gets $20.','Toppings come up one at a time; whoever opens bids $1 automatically.','On your turn, raise, or give it away: the other player buys it at their own bid.','You can’t bid more than you have. There\u2019s no limit on toppings: keep adding as long as you have money.','If someone runs out of money, the other player decides on each topping: buy it for $1, give it away for free, or skip it.','After 10 toppings, the AI judge scores both dishes.'],
 lot:i=>`Topping ${i} of 10`,now:'Current bid',holds:n=>`by ${n}`,turn:(a,b)=>`<b>${a}</b>, raise, or give it to <b>${b}</b>?`,
-give:n=>`Pass, give it to ${n}`,cnt:n=>`${n} topping${n===1?'':'s'}`,chooseQ:(a,b,t)=>`${b} is out of money. <b>${a}</b>, buy ${t} for $1, or give it to ${b} for free?`,take:'Take it ($1)',passFree:n=>`Give it to ${n}`,giveSub:(n,p)=>`${n} pays $${p}`,won:(n,p,t)=>`${n} gets ${t} for $${p}`,wonFree:(n,t)=>`${t} goes to ${n} for free`,
+give:n=>`Pass, give it to ${n}`,cnt:n=>`${n} topping${n===1?'':'s'}`,chooseQ:(a,b,t)=>`${b} is out of money. <b>${a}</b>, buy ${t} for $1, give it to ${b} for free, or skip it?`,discard:'Skip this topping',discarded:t=>`Nobody takes ${t}`,take:'Take it ($1)',passFree:n=>`Give it to ${n}`,giveSub:(n,p)=>`${n} pays $${p}`,won:(n,p,t)=>`${n} gets ${t} for $${p}`,wonFree:(n,t)=>`${t} goes to ${n} for free`,
 full:(a,b)=>`${a} already has 5 toppings, so this one goes to ${b}.`,broke:(a,b)=>`${a} is out of money, so this one goes to ${b}.`,bothBroke:'Both players are broke, so this one goes in free.',ok:'Accept',next:'Next',
 undo:'Undo',quit:'Home',judge:'The AI judge is tasting…',wins:n=>`${n} wins`,tie:'It’s a tie',verdictSub:b=>`AI judge · ${b}`,
 cats:['Harmony','Texture','Value','Highlight'],save:'Save as image',again:'Next dish',playedTag:'played',playedNote:'You\u2019ve played this one already. Switch dishes?',home:'Home',paid:p=>`$${p}`,
@@ -407,6 +408,10 @@ function award(w,price){
   push();const k=S.lots[S.idx];S.money[w]-=price;S.items[w].push({k,price});S.phase='sold';S.last={w,k,price,pop:S.items[w].length-1};render();
   clearTimeout(timer);timer=setTimeout(()=>{S.idx++;setupLot();render()},1500);
 }
+function skipLot(){
+  push();const k=S.lots[S.idx];S.phase='sold';S.last={w:-1,k,price:0,pop:-1};render();
+  clearTimeout(timer);timer=setTimeout(()=>{S.idx++;setupLot();render()},1500);
+}
 function nextNow(){if(S.phase!=='sold')return;clearTimeout(timer);S.idx++;setupLot();render()}
 
 /* ---------- scoring ---------- */
@@ -459,8 +464,9 @@ function play(){
   const b=base(),x=t(),k=S.lots[S.idx];
   const col=p=>{const on=S.phase==='bid'&&!S.auto&&S.turn===p;return `<div class="pl ${on?'on':''}">${on&&(!S.online||p===S.me)?`<span class="tag">${x.yourTurn}</span>`:''}<div class="ph"><b>${esc(nm(p))}${S.online&&p===S.me?` <small class="me">(${x.you})</small>`:''}</b><span class="money">$${S.money[p]}</span></div><div class="dish">${dishSVG(b,S.items[p],p,S.last&&S.last.w===p?S.last.pop:-1)}</div><div class="cnt">${x.cnt(S.items[p].length)}</div></div>`};
   let act='';
-  if(S.phase==='sold'){const l=S.last;act=`<div class="sold card"><strong>${l.price?x.won(esc(nm(l.w)),l.price,esc(tn(l.k))):x.wonFree(esc(nm(l.w)),esc(tn(l.k)))}</strong><p>${S.lang==='zh'?`剩 $${S.money[l.w]}`:`$${S.money[l.w]} left`}</p><button class="btn ghost" data-a="next">${x.next} →</button></div>`}
-  else if(S.choose){const c=S.choose,mine=!S.online||c.w===S.me;act=`<p class="prompt">${mine?x.chooseQ(esc(nm(c.w)),esc(nm(c.b)),esc(tn(k))):x.waitTurn(esc(nm(c.w)))}</p><div class="acts2"><button class="btn" data-a="take" ${mine?'':'disabled'}>${x.take}</button><button class="btn ghost" data-a="pass" ${mine?'':'disabled'}>${x.passFree(esc(nm(c.b)))}</button></div>`}
+  if(S.phase==='sold'&&S.last.w<0){const l=S.last;act=`<div class="sold card"><strong>${x.discarded(esc(tn(l.k)))}</strong><p></p><button class="btn ghost" data-a="next">${x.next} →</button></div>`}
+  else if(S.phase==='sold'){const l=S.last;act=`<div class="sold card"><strong>${l.price?x.won(esc(nm(l.w)),l.price,esc(tn(l.k))):x.wonFree(esc(nm(l.w)),esc(tn(l.k)))}</strong><p>${S.lang==='zh'?`剩 $${S.money[l.w]}`:`$${S.money[l.w]} left`}</p><button class="btn ghost" data-a="next">${x.next} →</button></div>`}
+  else if(S.choose){const c=S.choose,mine=!S.online||c.w===S.me;act=`<p class="prompt">${mine?x.chooseQ(esc(nm(c.w)),esc(nm(c.b)),esc(tn(k))):x.waitTurn(esc(nm(c.w)))}</p><div class="acts2"><button class="btn" data-a="take" ${mine?'':'disabled'}>${x.take}</button><button class="btn ghost" data-a="pass" ${mine?'':'disabled'}>${x.passFree(esc(nm(c.b)))}</button></div><button class="btn ghost discard" data-a="discard" ${mine?'':'disabled'}>${x.discard}</button>`}
   else if(S.auto){const a=S.auto;const msg=a.why==='both'?x.bothBroke:(a.why==='full'?x.full:x.broke)(esc(nm(a.who)),esc(nm(a.w)));act=`<div class="sold card"><strong>${msg}</strong><p>${a.price?x.giveSub(esc(nm(a.w)),a.price):''}</p><button class="btn" data-a="auto">${x.ok} →</button></div>`}
   else{const m=S.money[S.turn],mine=!S.online||S.turn===S.me;act=`<p class="prompt">${mine?x.turn(esc(nm(S.turn)),esc(nm(S.holder))):x.waitTurn(esc(nm(S.turn)))}</p><div class="raises">${[1,2,5].map(n=>`<button class="btn ghost" data-r="${n}" ${S.bid+n>m||!mine?'disabled':''}>+$${n}</button>`).join('')}</div><button class="btn give" data-a="give" ${mine?'':'disabled'}>${x.give(esc(nm(S.holder)))}<small>${x.giveSub(esc(nm(S.holder)),S.bid)}</small></button>`}
   const bidBox=S.choose&&S.phase!=='sold'?`<div class="bid"><small>${x.now}</small><strong>$1</strong></div>`:S.auto||S.phase==='sold'?`<div class="bid"><small>${x.now}</small><strong>$${S.phase==='sold'?S.last.price:S.auto.price}</strong></div>`:`<div class="bid"><small>${x.now}</small><strong>$${S.bid}</strong><span>${x.holds(esc(nm(S.holder)))}</span></div>`;
@@ -498,7 +504,7 @@ app.addEventListener('click',e=>{
   const a=el.dataset.a;
   if(a==='skip'){if(S.online==='guest')return;readNames();S.base=pickNew();render()}
   else if(a==='start'){if(S.online==='guest')return;if(S.mode==='online'&&S.net.st!=='connected')return;readNames();newGame();render();window.scrollTo(0,0)}
-  else if(['give','auto','next','undo','take','pass'].includes(a))act(a);
+  else if(['give','auto','next','undo','take','pass','discard'].includes(a))act(a);
   else if(a==='create')createRoom();
   else if(a==='join')joinRoom(S.joinCode);
   else if(a==='leave')leave();
@@ -529,6 +535,7 @@ function doAct(a,n,from){
   if(a==='raise'||a==='give'){if(S.phase!=='bid'||S.auto||S.choose)return;if(from!==null&&from!==S.turn)return;if(a==='raise'){if([1,2,5].includes(n))raise(n)}else award(S.holder,S.bid)}
   else if(a==='auto'){if(S.auto&&S.phase==='bid')award(S.auto.w,S.auto.price)}
   else if(a==='take'||a==='pass'){const c=S.choose;if(!c||S.phase!=='bid'||(from!==null&&from!==c.w))return;a==='take'?award(c.w,1):award(c.b,0)}
+  else if(a==='discard'){const c=S.choose;if(!c||S.phase!=='bid'||(from!==null&&from!==c.w))return;skipLot()}
   else if(a==='next')nextNow();
   else if(a==='undo')undo();
 }
